@@ -90,6 +90,12 @@ nav { gap: 24px; color: var(--muted); }
   .projects>.project:nth-child(n) { padding-top: 13px; }
 }
 
+/* Byte encoding results: enough space for longer strings. */
+#base-result.byte-results { grid-template-columns: 1fr; }
+#base-result.byte-results .metric { display: grid; grid-template-columns: 108px minmax(0,1fr); gap: 12px; align-items: baseline; }
+#base-result.byte-results .metric span { margin-bottom: 0; }
+#base-result.byte-results .metric b { line-height: 1.7; white-space: normal; overflow-wrap: anywhere; }
+@media(max-width:630px){#base-result.byte-results .metric{grid-template-columns:1fr;gap:4px}}
 </style>
 </head>
 <body>
@@ -127,7 +133,7 @@ nav { gap: 24px; color: var(--muted); }
 </div>
 </section>
 <section class="section" id="lab">
-<div class="section-head"><div class="lab-title"><h2>MS<span class="accent">//</span>LAB</h2><span class="dot" aria-hidden="true"></span></div><span class="small">v0.1</span></div>
+<div class="section-head"><div class="lab-title"><h2>MS<span class="accent">//</span>LAB</h2><span class="dot" aria-hidden="true"></span></div><span class="small">v0.2</span></div>
 <p class="lab-desc"><span data-pt="Um pequeno laboratório de experiências práticas de TI. Experimenta as ferramentas sem instalação nem registo.">A small workshop for practical IT experiments. Try the tools directly — no installation or sign-in required.</span></p>
 <div class="lab">
 <div class="tabs" role="tablist" aria-label="Lab tools" data-pt-aria="Ferramentas do laboratório">
@@ -146,8 +152,8 @@ nav { gap: 24px; color: var(--muted); }
 <div class="scenario" id="case-question"></div><div class="choices" id="case-choices"></div><div class="feedback" id="case-feedback" aria-live="polite"></div><button class="next" id="case-next" disabled><span data-pt="Próximo caso →">Next case →</span></button>
 </div>
 <div id="p-base" class="panel" role="tabpanel" aria-labelledby="t-base" hidden>
-<h3><span data-pt="Conversor de bases numéricas">Number base converter</span></h3><p><span data-pt="Converte números inteiros não negativos entre decimal, hexadecimal e binário.">Convert nonnegative integers between decimal, hexadecimal and binary.</span></p>
-<form id="base-form" class="formline"><label class="field"><span data-pt="Base de entrada">Input base</span><select id="base-kind"><option value="10" data-pt="Decimal (10)">Decimal (10)</option><option value="16" data-pt="Hexadecimal (16)">Hexadecimal (16)</option><option value="2" data-pt="Binário (2)">Binary (2)</option></select></label><label class="field"><span data-pt="Valor">Value</span><input id="base-input" value="255" required autocomplete="off" spellcheck="false" maxlength="128"></label><button type="submit" class="action"><span data-pt="Converter">Convert</span></button></form>
+<h3><span data-pt="Conversor de texto e números">Text &amp; number converter</span></h3><p><span data-pt="Converte texto UTF-8 ou números inteiros entre decimal, hexadecimal e binário.">Convert UTF-8 text or nonnegative integers to decimal, hexadecimal and binary.</span></p>
+<form id="base-form" class="formline"><label class="field"><span data-pt="Formato de entrada">Input format</span><select id="base-kind"><option value="text" data-pt="Texto (UTF-8)" selected>Text (UTF-8)</option><option value="10" data-pt="Decimal (10)">Decimal (10)</option><option value="16" data-pt="Hexadecimal (16)">Hexadecimal (16)</option><option value="2" data-pt="Binário (2)">Binary (2)</option></select></label><label class="field"><span data-pt="Valor">Value</span><input id="base-input" value="Sampaio" required autocomplete="off" spellcheck="false" maxlength="128"></label><button type="submit" class="action"><span data-pt="Converter">Convert</span></button></form>
 <div id="base-result" class="results" aria-live="polite"></div><p class="note" id="base-note" role="status"></p>
 </div>
 </div>
@@ -161,6 +167,7 @@ const $=id=>document.getElementById(id);
 let language='en';
 try{const saved=localStorage.getItem('ms-language-v2');if(saved==='pt'||saved==='en')language=saved}catch{}
 const translations={"Use IPv4/CIDR format, for example 192.168.1.10/24.":"Usa o formato IPv4/CIDR, por exemplo 192.168.1.10/24.","Octets must be 0–255 and the prefix 0–32.":"Os octetos devem estar entre 0 e 255 e o prefixo entre 0 e 32.","Not applicable":"Não aplicável","A /31 is used for point-to-point links (two addresses, no directed broadcast).":"Um /31 é utilizado em ligações ponto-a-ponto (dois endereços, sem broadcast dirigido).","A /32 identifies one host address.":"Um /32 identifica o endereço de um único host.","Usable host range excludes network and broadcast addresses.":"O intervalo utilizável exclui os endereços de rede e de broadcast.","Network":"Rede","Subnet mask":"Máscara de sub-rede","Broadcast":"Broadcast","First usable":"Primeiro utilizável","Last usable":"Último utilizável","Usable addresses":"Endereços utilizáveis","Enter a valid nonnegative integer in the selected base (up to 128 digits).":"Introduz um número inteiro não negativo válido na base escolhida (até 128 dígitos).","Decimal":"Decimal","Hexadecimal":"Hexadecimal","Binary":"Binário","Exact integer conversion, computed in your browser.":"Conversão exacta de inteiros, calculada no teu navegador.","CASE":"CASO","SCORE":"PONTUAÇÃO","Start again ↻":"Recomeçar ↻","Next case →":"Próximo caso →","Correct. ":"Correcto. ","Not quite. ":"Não é bem isso. "," Final score: ":" Pontuação final: ","A Windows PC receives 169.254.18.25 and cannot reach other network services. What should you investigate first?":"Um PC com Windows recebe o endereço 169.254.18.25 e não consegue aceder a outros serviços de rede. O que deves investigar primeiro?","DHCP availability and the client network connection":"Disponibilidade do DHCP e a ligação de rede do cliente","Replace the monitor":"Substituir o monitor","Disable the Windows firewall permanently":"Desactivar permanentemente a firewall do Windows","A 169.254.x.x address usually indicates automatic link-local addressing. Check the connection and DHCP assignment first.":"Um endereço 169.254.x.x indica normalmente endereçamento automático link-local. Verifica primeiro a ligação e a atribuição do DHCP.","A user can reach an internal server by IP address but not by hostname. What is the best first check?":"Um utilizador consegue aceder a um servidor interno pelo IP, mas não pelo nome. Qual é a melhor primeira verificação?","Reinstall the operating system":"Reinstalar o sistema operativo","Check DNS configuration and name resolution":"Verificar a configuração do DNS e a resolução de nomes","Replace the keyboard":"Substituir o teclado","Successful access by IP suggests basic connectivity works. Investigate DNS and hostname resolution.":"O acesso pelo IP indica que a conectividade básica funciona. Investiga o DNS e a resolução de nomes.","One laptop cannot connect to Wi-Fi, while nearby colleagues can. What should you investigate first?":"Um portátil não se consegue ligar ao Wi-Fi, enquanto os colegas próximos conseguem. O que deves investigar primeiro?","Restart every switch in the building":"Reiniciar todos os switches do edifício","Delete the company network configuration everywhere":"Eliminar a configuração da rede da empresa em todos os equipamentos","Check the laptop’s Wi-Fi adapter, connection state and saved network":"Verificar o adaptador Wi-Fi, o estado da ligação e a rede guardada no portátil","The issue appears isolated to one device. Check its local connection state and configuration before changing shared infrastructure.":"O problema parece estar limitado a um dispositivo. Verifica a ligação e a configuração local antes de alterar a infraestrutura partilhada.","A user reports a slow Windows PC immediately after login. What is a useful first diagnostic step?":"Um utilizador relata lentidão num PC Windows logo após iniciar sessão. Qual é um primeiro passo útil de diagnóstico?","Use Task Manager to check CPU, memory, disk and startup activity":"Utilizar o Gestor de Tarefas para verificar CPU, memória, disco e actividade de arranque","Reformat the disk without checking anything":"Formatar o disco sem fazer qualquer verificação","Disable all security updates":"Desactivar todas as actualizações de segurança","Observe resource usage to identify the bottleneck before choosing a fix.":"Observa a utilização dos recursos para identificar o estrangulamento antes de escolher uma solução."};
+Object.assign(translations,{"UTF-8 bytes, separated by spaces. Computed locally in your browser.":"Bytes UTF-8, separados por espaços. Calculado localmente no teu navegador.","Enter text to convert.":"Introduz o texto a converter."});
 const tr=s=>language==='pt'?(translations[s]||s):s;
 const staticText=[...document.querySelectorAll('[data-pt]')].map(el=>[el,el.textContent]);
 const staticAria=[...document.querySelectorAll('[data-pt-aria]')].map(el=>[el,el.getAttribute('aria-label')]);
@@ -192,8 +199,39 @@ if(answered&&index===c.a)b.classList.add('correct');else if(answered&&index===se
 b.addEventListener('click',()=>{if(selectedAnswer!==null)return;selectedAnswer=index;if(index===c.a)score++;renderCase()});$('case-choices').append(b)})}
 $('case-next').addEventListener('click',()=>{if(selectedAnswer===null)return;if(current===cases.length-1){current=0;score=0}else current++;selectedAnswer=null;renderCase();$('case-question').setAttribute('tabindex','-1');$('case-question').focus()});renderCase();
 function convert(s,base){s=s.trim();if(base===16)s=s.replace(/^0x/i,'');if(base===2)s=s.replace(/^0b/i,'');const re=base===16?/^[0-9a-f]+$/i:base===2?/^[01]+$/:/^\d+$/;if(!re.test(s)||s.length>128)throw Error('Enter a valid nonnegative integer in the selected base (up to 128 digits).');const n=BigInt((base===16?'0x':base===2?'0b':'')+s);return [['Decimal',n.toString(10)],['Hexadecimal','0x'+n.toString(16).toUpperCase()],['Binary',n.toString(2)]]}
-function renderBase(e){e?.preventDefault();const note=$('base-note');try{metrics($('base-result'),convert($('base-input').value,Number($('base-kind').value)).map(([k,v])=>[tr(k),v]));note.textContent=tr('Exact integer conversion, computed in your browser.');note.classList.remove('error')}catch(err){$('base-result').replaceChildren();note.textContent=tr(err.message);note.classList.add('error')}}
-$('base-form').addEventListener('submit',renderBase);$('base-kind').addEventListener('change',()=>{const base=$('base-kind').value;$('base-input').value=base==='16'?'FF':base==='2'?'11111111':'255';renderBase()});renderBase();
+function convertText(s){
+  if(!s.length)throw Error('Enter text to convert.');
+  const bytes=Array.from(new TextEncoder().encode(s));
+  return [
+    ['Decimal',bytes.map(b=>String(b)).join(' ')],
+    ['Hexadecimal',bytes.map(b=>b.toString(16).padStart(2,'0').toUpperCase()).join(' ')],
+    ['Binary',bytes.map(b=>b.toString(2).padStart(8,'0')).join(' ')]
+  ];
+}
+function renderBase(e){
+  e?.preventDefault();
+  const note=$('base-note'), result=$('base-result'), kind=$('base-kind').value, value=$('base-input').value, isText=kind==='text';
+  result.classList.toggle('byte-results',isText);
+  try {
+    const converted=isText?convertText(value):convert(value,Number(kind));
+    metrics(result,converted.map(([k,v])=>[tr(k),v]));
+    note.textContent=tr(isText?'UTF-8 bytes, separated by spaces. Computed locally in your browser.':'Exact integer conversion, computed in your browser.');
+    note.classList.remove('error');
+  } catch(err){
+    result.replaceChildren(); note.textContent=tr(err.message); note.classList.add('error');
+  }
+}
+const baseValues={text:'Sampaio','10':'255','16':'FF','2':'11111111'};
+let lastBaseKind=$('base-kind').value;
+$('base-form').addEventListener('submit',renderBase);
+$('base-kind').addEventListener('change',()=>{
+  baseValues[lastBaseKind]=$('base-input').value;
+  lastBaseKind=$('base-kind').value;
+  $('base-input').value=baseValues[lastBaseKind];
+  renderBase();
+});
+$('base-input').addEventListener('input',()=>{if($('base-kind').value==='text')renderBase()});
+renderBase();
 function applyLanguage(next){language=next;document.documentElement.lang=next==='pt'?'pt-AO':'en';document.querySelector('meta[name="description"]').content=next==='pt'?'Manuel Sampaio — suporte de TI, sistemas, produtos digitais e projectos experimentais de Luanda, Angola.':'Manuel Sampaio — IT support, systems, digital products and experimental projects from Luanda, Angola.';
 for(const [el,en] of staticText)el.textContent=next==='pt'?el.dataset.pt:en;
 for(const [el,en] of staticAria)el.setAttribute('aria-label',next==='pt'?el.dataset.ptAria:en);
